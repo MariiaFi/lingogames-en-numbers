@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Numbers 1–10 — Учим английский счет</title>
+    <style>
+        :root {
+            --primary: #00247d; /* Синий цвет британского флага */
+            --accent: #cf142b;  /* Красный цвет британского флага */
+            --success: #2ecc71;
+            --danger: #e74c3c;
+            --bg: #f4f7f9;
+            --text: #001540;
+            --card-shadow: 0 8px 25px rgba(0, 36, 125, 0.15);
+        }
+
+        * { 
+            box-sizing: border-box; 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            background-color: var(--bg);
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            touch-action: manipulation;
+        }
+
+        #game-container {
+            width: 100%;
+            max-width: 400px;
+            height: 600px;
+            background: white;
+            position: relative;
+            overflow: hidden;
+            border-radius: 20px;
+            box-shadow: var(--card-shadow);
+            border: 2px solid #eee;
+        }
+
+        /* Декоративная полоска сверху */
+        #game-container::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 8px;
+            background: linear-gradient(90deg, var(--primary) 45%, #fff 45%, #fff 55%, var(--accent) 55%);
+            z-index: 1000;
+        }
+
+        .screen {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            padding: 20px;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .screen.active { display: flex; }
+
+        h1 { margin-top: 35px; color: var(--primary); font-size: 2.2rem; margin-bottom: 10px; }
+
+        .btn-main {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 15px 45px;
+            border-radius: 12px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 36, 125, 0.3);
+            transition: 0.2s;
+            margin-top: 20px;
+        }
+
+        .btn-main:active { transform: scale(0.95); background: var(--accent); }
+
+        .btn-secondary {
+            background: white;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+            padding: 10px 20px;
+            border-radius: 10px;
+            margin: 10px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .btn-exit {
+            position: absolute;
+            top: 25px;
+            right: 15px;
+            background: rgba(0, 0, 0, 0.05);
+            border: none;
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.2rem;
+            color: #999;
+            cursor: pointer;
+            z-index: 100;
+        }
+
+        .btn-icon { background: none; border: none; font-size: 2.2rem; cursor: pointer; }
+
+        /* Обучение */
+        .big-num { font-size: 6.5rem; font-weight: bold; color: var(--accent); margin: 0; }
+        .en-word { font-size: 2.8rem; color: var(--text); margin: 5px 0; font-weight: 700; }
+        .pronunciation { font-size: 1.3rem; color: #7f8c8d; font-style: italic; margin-bottom: 20px; }
+
+        .card { flex: 1; display: flex; flex-direction: column; justify-content: center; width: 100%; }
+
+        .progress-bar {
+            width: 80%; height: 8px; background: #eee; border-radius: 4px;  
+            overflow: hidden; margin-top: 20px;
+        }
+        .progress-bar .fill { height: 100%; background: var(--success); width: 0%; transition: width 0.3s; }
+
+        /* Игра */
+        .game-header { width: 100%; display: flex; justify-content: space-between; font-weight: bold; margin-bottom: 20px; padding-right: 35px; margin-top: 15px; }
+        .target-display { font-size: 5.5rem; margin: 15px 0; animation: pop 0.3s ease; color: var(--primary); }
+        .answer-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; width: 100%; margin-top: 10px; }
+        .ans-btn { background: #fff; border: 2px solid #ddd; padding: 18px 5px; border-radius: 15px; font-size: 1.2rem; cursor: pointer; transition: 0.2s; }
+        .ans-btn.correct { background: var(--success); color: white; border-color: var(--success); }
+        .ans-btn.wrong { background: var(--accent); color: white; border-color: var(--accent); }
+
+        @keyframes pop { 0% { transform: scale(0.8); } 100% { transform: scale(1); } }
+
+        .mode-selector { display: flex; flex-direction: column; gap: 12px; margin: 25px 0; width: 85%; }
+        .mode-btn { padding: 14px; border: 1px solid #ddd; border-radius: 12px; background: #fff; cursor: pointer; transition: 0.2s; }
+        .mode-btn.active { background: var(--primary); color: white; border-color: var(--primary); font-weight: bold; }
+        .stats-card { background: #f0f4ff; padding: 20px; border-radius: 15px; width: 100%; margin: 20px 0; border: 1px solid #dbeafe; }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    <section id="screen-start" class="screen active">
+        <h1>Numbers</h1>
+        <p>Learn English counting easily!</p>
+        
+        <div class="mode-selector">
+            <button class="mode-btn active" data-mode="training">Training (Тренировка)</button>
+            <button class="mode-btn" data-mode="sprint">Sprint (60 sec)</button>
+            <button class="mode-btn" data-mode="streak">Streak (10 answers)</button>
+        </div>
+
+        <button id="btn-start" class="btn-main">LET'S GO!</button>
+        <button id="btn-mute" class="btn-icon" style="margin-top: 15px;">🔊</button>
+    </section>
+
+    <section id="screen-learn" class="screen">
+        <button class="btn-exit" onclick="stopGameAndExit()">✖</button>
+        <div class="progress-bar"><div class="fill"></div></div>
+        <div class="card">
+            <div id="learn-number" class="big-num">1</div>
+            <div id="learn-word" class="en-word">one</div>
+            <div id="learn-pron" class="pronunciation">[уан]</div>
+            <button id="btn-listen" class="btn-secondary">🔊 Listen</button>
+        </div>
+        <button id="btn-next-learn" class="btn-main">Next</button>
+    </section>
+
+    <section id="screen-game" class="screen">
+        <button class="btn-exit" onclick="stopGameAndExit()">✖</button>
+        <div class="game-header">
+            <span id="game-timer">01:00</span>
+            <span id="game-score">Score: 0</span>
+            <span id="game-streak">🔥 0</span>
+        </div>
+        <div class="question-box">
+            <div id="q-target" class="target-display">?</div>
+            <p id="q-text">What is it in English?</p>
+        </div>
+        <div id="answer-grid" class="answer-grid"></div>
+    </section>
+
+    <section id="screen-results" class="screen">
+        <h2>Results</h2>
+        <div class="stats-card">
+            <p id="res-score">Score: 0</p>
+            <p id="res-accuracy">Accuracy: 0%</p>
+            <p id="res-rank">Rank: Beginner</p>
+        </div>
+        <button id="btn-restart" class="btn-main">Restart</button>
+        <button id="btn-to-menu" class="btn-secondary">Menu</button>
+    </section>
+</div>
+
+<script>
+    const DICTIONARY = [
+        { num: 1, en: 'one', pron: 'уан' },
+        { num: 2, en: 'two', pron: 'ту' },
+        { num: 3, en: 'three', pron: 'сри' },
+        { num: 4, en: 'four', pron: 'фо' },
+        { num: 5, en: 'five', pron: 'файв' },
+        { num: 6, en: 'six', pron: 'сикс' },
+        { num: 7, en: 'seven', pron: 'сэвн' },
+        { num: 8, en: 'eight', pron: 'эйт' },
+        { num: 9, en: 'nine', pron: 'найн' },
+        { num: 10, en: 'ten', pron: 'тэн' }
+    ];
+
+    let gameState = {
+        mode: 'training',
+        currentIdx: 0,
+        score: 0,
+        streak: 0,
+        correctCount: 0,
+        totalAnswered: 0,
+        isMuted: false,
+        timer: null,
+        timeLeft: 60,
+        lastNum: null
+    };
+
+    let englishVoice = null;
+
+    function loadVoices() {
+        const voices = window.speechSynthesis.getVoices();
+        // Приоритет британскому английскому
+        englishVoice = voices.find(v => v.lang === 'en-GB') || 
+                       voices.find(v => v.lang.startsWith('en')) || 
+                       voices[0];
+    }
+
+    if (window.speechSynthesis.onvoiceschanged !== undefined) {
+        window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+    loadVoices(); 
+
+    function speak(text) {
+        if (gameState.isMuted || !window.speechSynthesis) return;
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.voice = englishVoice;
+        utterance.lang = 'en-GB';
+        utterance.rate = 0.9;
+        window.speechSynthesis.speak(utterance);
+    }
+
+    function unlockAudio() {
+        if (window.speechSynthesis.paused) { window.speechSynthesis.resume(); }
+        const probe = new SpeechSynthesisUtterance('');
+        probe.volume = 0;
+        window.speechSynthesis.speak(probe);
+    }
+
+    const $ = (id) => document.getElementById(id);
+    const hideAll = () => document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    const showScreen = (id) => { hideAll(); $(id).classList.add('active'); };
+
+    function stopGameAndExit() {
+        if (gameState.timer) { clearInterval(gameState.timer); gameState.timer = null; }
+        showScreen('screen-start');
+    }
+
+    function startTraining() {
+        gameState.currentIdx = 0;
+        showScreen('screen-learn');
+        updateTrainingCard();
+    }
+
+    function updateTrainingCard() {
+        const item = DICTIONARY[gameState.currentIdx];
+        $('learn-number').innerText = item.num;
+        $('learn-word').innerText = item.en;
+        $('learn-pron').innerText = `[${item.pron}]`;
+        const progress = ((gameState.currentIdx + 1) / DICTIONARY.length) * 100;
+        document.querySelector('.progress-bar .fill').style.width = `${progress}%`;
+        setTimeout(() => speak(item.en), 300);
+    }
+
+    function startQuizRound() {
+        showScreen('screen-game');
+        if (gameState.mode === 'sprint' && !gameState.timer) startTimer();
+        
+        let item;
+        do {
+            item = DICTIONARY[Math.floor(Math.random() * DICTIONARY.length)];
+        } while (item.num === gameState.lastNum);
+        gameState.lastNum = item.num;
+
+        const isTypeWordToNum = Math.random() > 0.5;
+        $('q-target').innerText = isTypeWordToNum ? item.en : item.num;
+        $('q-text').innerText = isTypeWordToNum ? "What number is this?" : "How do you say it in English?";
+
+        const answers = [item];
+        while (answers.length < 4) {
+            const rand = DICTIONARY[Math.floor(Math.random() * DICTIONARY.length)];
+            if (!answers.find(a => a.num === rand.num)) answers.push(rand);
+        }
+        answers.sort(() => Math.random() - 0.5);
+
+        const grid = $('answer-grid');
+        grid.innerHTML = '';
+        answers.forEach(alt => {
+            const btn = document.createElement('button');
+            btn.className = 'ans-btn';
+            btn.innerText = isTypeWordToNum ? alt.num : alt.en;
+            btn.onclick = () => handleAnswer(alt.num === item.num, btn, item.en);
+            grid.appendChild(btn);
+        });
+    }
+
+    function handleAnswer(isCorrect, btn, soundWord) {
+        const buttons = document.querySelectorAll('.ans-btn');
+        buttons.forEach(b => b.style.pointerEvents = 'none');
+
+        if (isCorrect) {
+            btn.classList.add('correct');
+            gameState.score += 10;
+            gameState.streak++;
+            gameState.correctCount++;
+            speak(soundWord);
+        } else {
+            btn.classList.add('wrong');
+            gameState.score = Math.max(0, gameState.score - 3);
+            gameState.streak = 0;
+        }
+        
+        gameState.totalAnswered++;
+        $('game-score').innerText = `Score: ${gameState.score}`;
+        $('game-streak').innerText = `🔥 ${gameState.streak}`;
+
+        setTimeout(() => {
+            buttons.forEach(b => b.style.pointerEvents = 'auto');
+            if (gameState.mode === 'streak' && gameState.totalAnswered >= 10) endGame();
+            else if (gameState.mode === 'training' && isCorrect) {
+                gameState.currentIdx++;
+                if (gameState.currentIdx >= 10) endGame();
+                else updateTrainingCard();
+            } else startQuizRound();
+        }, 700);
+    }
+
+    function startTimer() {
+        gameState.timeLeft = 60;
+        gameState.timer = setInterval(() => {
+            gameState.timeLeft--;
+            const s = gameState.timeLeft;
+            $('game-timer').innerText = `00:${s < 10 ? '0' : ''}${s}`;
+            if (gameState.timeLeft <= 0) endGame();
+        }, 1000);
+    }
+
+    function endGame() {
+        if (gameState.timer) { clearInterval(gameState.timer); gameState.timer = null; }
+        showScreen('screen-results');
+        const accuracy = Math.round((gameState.correctCount / (gameState.totalAnswered || 1)) * 100);
+        $('res-score').innerText = `Score: ${gameState.score}`;
+        $('res-accuracy').innerText = `Accuracy: ${accuracy}%`;
+        
+        let rank = "Beginner 🐣";
+        if (accuracy > 80 && gameState.score > 50) rank = "Great job! 🇬🇧";
+        if (accuracy > 95 && gameState.score > 150) rank = "Number Master 👑";
+        $('res-rank').innerText = `Rank: ${rank}`;
+    }
+
+    $('btn-start').onclick = () => {
+        unlockAudio(); loadVoices();  
+        gameState.score = 0; gameState.streak = 0; gameState.correctCount = 0; gameState.totalAnswered = 0;
+        $('game-score').innerText = `Score: 0`; $('game-streak').innerText = `🔥 0`;
+        if (gameState.mode === 'training') startTraining();
+        else startQuizRound();
+    };
+
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.onclick = () => {
+            document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            gameState.mode = btn.dataset.mode;
+        };
+    });
+
+    $('btn-next-learn').onclick = () => {
+        gameState.currentIdx++;
+        if (gameState.currentIdx >= 10) endGame();
+        else updateTrainingCard();
+    };
+
+    $('btn-listen').onclick = () => speak(DICTIONARY[gameState.currentIdx].en);
+    $('btn-mute').onclick = () => {
+        gameState.isMuted = !gameState.isMuted;
+        $('btn-mute').innerText = gameState.isMuted ? '🔇' : '🔊';
+    };
+    $('btn-restart').onclick = () => $('btn-start').click();
+    $('btn-to-menu').onclick = () => showScreen('screen-start');
+</script>
+
+</body>
+</html>
